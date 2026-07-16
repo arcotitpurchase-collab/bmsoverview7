@@ -140,11 +140,6 @@
 //   );
 // }
 
-
-
-
-
-
 import React from "react";
 import { Link, useParams } from "react-router-dom";
 import {
@@ -159,6 +154,30 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { clients } from "../data/bmsData";
+import { AreaChart, Area, ResponsiveContainer } from "recharts";
+
+const Sparkline = ({ color }) => {
+  const data = Array.from({ length: 15 }, () => ({
+    value: Math.floor(Math.random() * 40) + 40,
+  }));
+  return (
+    <div className="h-10 w-full mt-2">
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={data}>
+          <Area
+            type="monotone"
+            dataKey="value"
+            stroke={color}
+            fill={color}
+            fillOpacity={0.15}
+            strokeWidth={1.5}
+            isAnimationActive={false}
+          />
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
+  );
+};
 
 export default function FloorOverview() {
   const { buildingId, floorId } = useParams();
@@ -167,8 +186,6 @@ export default function FloorOverview() {
   const startIndex = (floorNumber - 1) * 4;
   const floorClients = clients.slice(startIndex, startIndex + 4);
 
-  // Sample realtime data for selected floor only
-  // Later replace this with backend API response
   const floorData = getSampleFloorRealtimeData(floorNumber);
 
   const floorMonitoring = [
@@ -236,152 +253,149 @@ export default function FloorOverview() {
   ];
 
   return (
-    <main className="min-h-screen bg-white text-[#081F5C] flex flex-col font-sans">
-      <header className="sticky top-0 z-50 bg-[#081F5C] border-b-4 border-[#004AAD] px-4 sm:px-6 py-4 text-white shadow-md">
-        <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center gap-4 justify-between">
-          <div className="flex items-center gap-4">
-            <Link
-              to={`/building/${buildingId}`}
-              className="inline-flex items-center gap-2 bg-[#004AAD] hover:bg-[#003b8a] text-white border border-blue-400 px-4 py-2.5 text-xs font-black transition-colors"
-            >
-              <ArrowLeft className="h-4 w-4" /> BACK
-            </Link>
-
-            <div>
-              <p className="text-[9px] font-black tracking-[0.3em] text-blue-300 uppercase">
-                SCADA Floor Consoles
-              </p>
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white uppercase">
-                {buildingId.toUpperCase()} - Floor {floorId}
-              </h1>
-            </div>
+    <div className="h-full bg-slate-50 text-slate-900 flex flex-col font-sans">
+      <section className="flex-1 w-full max-w-7xl mx-auto px-6 py-6">
+        
+        <div className="mb-6 flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 uppercase">
+              {buildingId} - Floor {floorId}
+            </h1>
+            <p className="text-sm text-slate-500 font-medium mt-1">
+              Active Tenant Zones & Telemetry • Live Sync
+            </p>
           </div>
-
-          <span className="flex items-center gap-2 bg-[#05143C] border border-[#004AAD] px-3.5 py-1.5 text-xs font-extrabold tracking-wider text-white">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-            REALTIME ACTIVE
-          </span>
-        </div>
-      </header>
-
-      <section className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-8">
-        <div className="bg-slate-50 border border-slate-200 p-5 rounded-lg mb-8">
-          <span className="text-[10px] font-black text-[#004AAD] tracking-widest uppercase">
-            Floor Realtime Monitoring
-          </span>
-          <h2 className="text-xl font-black tracking-wide text-[#081F5C] uppercase mt-1">
-            Floor {floorId} Tenant Distribution
-          </h2>
-          <p className="text-xs text-slate-500 font-semibold mt-1">
-            This page displays only Floor {floorId} client zones and Floor {floorId}
-            monitoring data.
-          </p>
+          <div className="flex gap-2">
+             <button className="px-4 py-2 bg-white border border-slate-200 text-sm font-medium rounded-lg shadow-sm hover:bg-slate-50">Generate Report</button>
+             <button className="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg shadow-sm hover:bg-indigo-700">Floor Diagnostics</button>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 xl:grid-cols-[0.85fr_1.15fr] gap-6">
-          {/* Left Side - Current Floor Clients Only */}
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-5">
-            <div className="mb-5">
-              <p className="text-[10px] font-black text-[#004AAD] tracking-widest uppercase">
-                Current Floor Clients
-              </p>
-              <h3 className="text-lg font-black uppercase text-[#081F5C]">
-                Floor {floorId} Clients
-              </h3>
-            </div>
-
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-1">
-              {floorClients.map((client, index) => {
-                const zone = floorData.zones[index];
-
-                return (
-                  <Link
-                    key={client}
-                    to={`/building/${buildingId}/floor/${floorId}/client/${index + 1}`}
-                    className="group bg-[#081F5C] border-2 border-[#004AAD] p-5 text-white rounded shadow-lg relative flex flex-col justify-between min-h-[190px]"
-                  >
-                    <div className="absolute top-0 inset-x-0 h-[3px] bg-[#004AAD]" />
-
-                    <div>
-                      <div className="flex items-center justify-between mb-4">
-                        <div className="bg-[#05143C] p-2 border border-blue-900 rounded text-blue-200">
-                          <Building2 className="h-5 w-5" />
-                        </div>
-
-                        <span className="text-[9px] font-black text-[#00E5FF] tracking-wider uppercase bg-[#05143C] border border-blue-900 px-2 py-0.5">
-                          ZONE {index + 1}
-                        </span>
-                      </div>
-
-                      <h3 className="text-lg font-black tracking-wide group-hover:text-blue-200 transition-colors mb-4">
-                        {client}
-                      </h3>
-
-                      <div className="space-y-2 border-t border-blue-900/40 pt-3">
-                        <MetricRow label="AHU / HVAC" value={zone.ahu} />
-                        <MetricRow label="Lighting" value={zone.lighting} />
-                        <MetricRow label="Power Load" value={zone.load} />
-                      </div>
-                    </div>
-
-                    <div className="mt-5 border-t border-blue-900/40 pt-3 flex items-center justify-between">
-                      <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-bold">
-                        <Activity className="h-4 w-4" />
-                        {zone.health}
-                      </div>
-
-                      <span className="text-[9px] font-black bg-[#004AAD] text-white px-2 py-1 border border-blue-400">
-                        DIAGNOSTICS
-                      </span>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Right Side - Current Floor Monitoring Only */}
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-5">
-            <div className="mb-5 flex items-center justify-between gap-4">
-              <div>
-                <p className="text-[10px] font-black text-[#004AAD] tracking-widest uppercase">
-                  Selected Floor Monitoring
-                </p>
-                <h3 className="text-lg font-black uppercase text-[#081F5C]">
-                  Floor {floorId} Live Data
+        <div className="grid grid-cols-1 xl:grid-cols-[460px_1fr] gap-6">
+          {/* Left Column: Floor Clients Data Table */}
+          <div className="flex flex-col">
+            <div className="bg-white border border-slate-200 rounded-xl shadow-sm flex flex-col h-[780px] overflow-hidden">
+              <div className="px-4 py-4 border-b border-slate-200 bg-slate-50 shrink-0 flex items-center justify-between">
+                <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+                  Floor {floorId} Zones
                 </h3>
+                <span className="text-xs font-semibold text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded">{floorClients.length} Zones</span>
               </div>
 
-              <span className="hidden sm:inline-flex items-center gap-2 bg-[#081F5C] text-white border border-[#004AAD] px-3 py-1.5 text-[10px] font-black uppercase">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                Realtime
-              </span>
+              <div className="flex-1 overflow-y-auto">
+                <table className="w-full text-left text-sm whitespace-nowrap">
+                  <thead className="bg-white sticky top-0 border-b border-slate-200 z-10 shadow-sm">
+                    <tr>
+                      <th className="px-4 py-3 text-[10px] font-bold tracking-wider uppercase text-slate-500">Zone</th>
+                      <th className="px-4 py-3 text-[10px] font-bold tracking-wider uppercase text-slate-500">Status</th>
+                      <th className="px-4 py-3 text-[10px] font-bold tracking-wider uppercase text-slate-500">Load</th>
+                      <th className="px-4 py-3 text-[10px] font-bold tracking-wider uppercase text-slate-500 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {floorClients.map((client, index) => {
+                      const zone = floorData.zones[index];
+                      const isWarning = zone.health === "Warning";
+                      return (
+                        <tr key={client} className="hover:bg-slate-50 transition-colors group">
+                          <td className="px-4 py-4">
+                            <div className="flex items-center gap-2">
+                               <div className="w-6 h-6 bg-slate-100 text-slate-600 rounded flex items-center justify-center text-xs font-bold shrink-0 border border-slate-200">
+                                 Z{index + 1}
+                               </div>
+                               <div>
+                                 <div className="font-semibold text-slate-800 truncate max-w-[120px]">{client}</div>
+                                 <div className="text-[10px] text-slate-500 font-medium mt-0.5">HVAC: {zone.ahu}</div>
+                               </div>
+                            </div>
+                          </td>
+                          <td className="px-4 py-4">
+                             <span className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider ${isWarning ? 'bg-amber-50 text-amber-600 border border-amber-100' : 'bg-emerald-50 text-emerald-600 border border-emerald-100'}`}>
+                               <span className={`w-1.5 h-1.5 rounded-full ${isWarning ? 'bg-amber-500' : 'bg-emerald-500'}`} /> {zone.health}
+                             </span>
+                          </td>
+                          <td className="px-4 py-4">
+                            <span className="font-semibold text-slate-700">{zone.load}</span>
+                          </td>
+                          <td className="px-4 py-4 text-right">
+                             <Link
+                               to={`/building/${buildingId}/floor/${floorId}/client/${index + 1}`}
+                               className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors"
+                             >
+                               Details &rarr;
+                             </Link>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Live Data Cards */}
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <span className="text-[10px] font-bold text-slate-500 tracking-wider uppercase">
+                  Floor Telemetry
+                </span>
+                <h3 className="text-base font-bold text-slate-900 mt-0.5">
+                  Floor {floorId} Live Sensors
+                </h3>
+              </div>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-2 2xl:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
               {floorMonitoring.map((item) => (
-                <MonitoringCard
+                <div
                   key={item.title}
-                  title={item.title}
-                  icon={item.icon}
-                  metrics={item.metrics}
-                />
+                  className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-between min-h-[220px]"
+                >
+                  <div>
+                    <div className="flex items-center gap-2 mb-3 border-b border-slate-100 pb-3">
+                      <div className="bg-slate-50 border border-slate-200 p-1.5 rounded text-indigo-600 shrink-0">
+                        <item.icon className="h-4 w-4" />
+                      </div>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 truncate">
+                        {item.title}
+                      </h4>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      {item.metrics.map(([label, value]) => (
+                        <div key={label} className="flex justify-between items-center text-[11px] gap-3 py-1">
+                          <span className="font-medium text-slate-500 truncate">{label}</span>
+                          <span className="font-semibold text-slate-900 whitespace-nowrap">{value}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Sparkline color="#6366f1" />
+
+                  <div className="mt-3 border-t border-slate-100 pt-2 flex items-center justify-between text-[9px] font-bold uppercase tracking-wider">
+                    <span className="text-slate-400">STATUS</span>
+                    <span className="text-emerald-600 flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500"/> NORMAL</span>
+                  </div>
+                </div>
               ))}
             </div>
           </div>
         </div>
       </section>
 
-      <footer className="bg-slate-100 border-t border-slate-200 py-6 px-6 text-slate-500 text-xs">
-        <div className="mx-auto max-w-7xl flex flex-col sm:flex-row justify-between items-center gap-4 font-semibold">
-          <p>© 2026 Arcot Industries. All systems operational.</p>
-          <div className="flex items-center gap-2 text-emerald-600">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span>Floor {floorId} Feeders Connected</span>
+      <footer className="border-t border-slate-200 py-4 text-slate-500 text-xs shrink-0 px-6">
+        <div className="flex flex-col sm:flex-row justify-between items-center gap-4 font-semibold">
+          <p>© 2026 Arcot Industries.</p>
+          <div className="flex items-center gap-4">
+            <span className="flex items-center gap-1">System Integrity: 100%</span>
+            <span>Refreshed: Live Telemetry</span>
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }
 
@@ -453,42 +467,3 @@ const getSampleFloorRealtimeData = (floorNumber) => {
     ],
   };
 };
-
-const MonitoringCard = ({ title, icon: Icon, metrics }) => (
-  <div className="bg-[#081F5C] border-2 border-[#004AAD] text-white rounded shadow-lg p-5 min-h-[245px] flex flex-col justify-between">
-    <div>
-      <div className="flex items-center gap-3 mb-4">
-        <div className="bg-[#05143C] border border-blue-900 p-2 text-[#00E5FF]">
-          <Icon className="h-4 w-4" />
-        </div>
-
-        <h4 className="text-sm font-black tracking-[0.22em] uppercase text-white">
-          {title}
-        </h4>
-      </div>
-
-      <div className="border-t border-blue-900/50 pt-4 space-y-3">
-        {metrics.map(([label, value]) => (
-          <MetricRow key={label} label={label} value={value} />
-        ))}
-      </div>
-    </div>
-
-    <div className="mt-6 border-t border-blue-900/50 pt-3 flex items-center justify-between">
-      <span className="text-[9px] font-black text-blue-300 tracking-widest">
-        TELEM
-      </span>
-      <span className="flex items-center gap-1.5 text-[10px] font-black text-emerald-400">
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-        Online
-      </span>
-    </div>
-  </div>
-);
-
-const MetricRow = ({ label, value }) => (
-  <div className="flex items-center justify-between gap-4 text-xs">
-    <span className="text-blue-200 font-semibold">{label}</span>
-    <span className="text-white font-black text-right">{value}</span>
-  </div>
-);

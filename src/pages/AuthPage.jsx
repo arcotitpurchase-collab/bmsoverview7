@@ -290,104 +290,130 @@ export default function AuthPage() {
 };
 
   return (
-  <div
-  className="relative min-h-screen flex items-center justify-end pr-6 pl-6 bg-cover bg-center bg-no-repeat"
-  style={{ backgroundImage: `url(${loginBg})` }}
->
-  <div className="relative z-10 w-full max-w-[470px] bg-[#081F5C]/75 border border-cyan-400 text-white shadow-[0_0_30px_rgba(0,74,173,0.6)] px-7 py-7">
-    <div className="mb-6 flex items-center justify-center">
-      <div>
-        <h1 className="text-[26px] font-bold tracking-[0.13em] uppercase leading-none">
-          ARCOT
-          <span className="text-[#67E8F9] ml-2">IIoT</span>
-        </h1>
+    <div className="min-h-screen flex bg-slate-50">
+      {/* Left Column: Professional Branding Content */}
+      <div className="hidden lg:flex lg:w-1/2 bg-slate-900 text-white flex-col justify-between p-12">
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-bold tracking-wider text-slate-100 uppercase">
+            ARCOT <span className="text-cyan-400">IIoT</span>
+          </h1>
+          <div className="h-6 w-px bg-slate-700" />
+          <span className="text-xs uppercase tracking-widest text-slate-400 font-semibold">
+            BMS Portal
+          </span>
+        </div>
 
-        <p className="mt-2 text-[8px] uppercase tracking-[0.25em] text-blue-300">
-          Industrial Internet of Things
-        </p>
+        <div className="max-w-md">
+          <h2 className="text-4xl font-extrabold tracking-tight leading-tight text-white">
+            Enterprise Building Management System
+          </h2>
+          <p className="mt-4 text-slate-400 text-sm leading-relaxed">
+            Monitor real-time utility feeds, sub-station diagnostics, and HVAC performance in a consolidated, professional command center.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <img
+            src={prestigeLogo}
+            alt="Prestige Group"
+            className="h-10 w-auto object-contain opacity-80"
+          />
+        </div>
       </div>
 
-      <div className="mx-4 h-[52px] w-px bg-[#004AAD]" />
+      {/* Right Column: Clean Login Form */}
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 md:p-12">
+        <div className="w-full max-w-[420px] bg-white border border-slate-200 shadow-sm rounded-xl p-8">
+          <div className="mb-6 block lg:hidden">
+            <h1 className="text-xl font-bold tracking-wider text-slate-900 uppercase">
+              ARCOT <span className="text-cyan-600">IIoT</span>
+            </h1>
+          </div>
 
-      <img
-        src={prestigeLogo}
-        alt="Prestige Group"
-        className="h-[60px] w-auto object-contain"
-      />
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+            {isRegister ? "Create Account" : "Welcome Back"}
+          </h2>
+          <p className="mt-1 text-xs text-slate-500">
+            {isRegister
+              ? "Register to access the building monitoring dashboard"
+              : "Login with your registered credentials"}
+          </p>
+
+          <form
+            onSubmit={isRegister ? handleRegister : handleLogin}
+            className="mt-6 space-y-4"
+          >
+            {isRegister && (
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  Email Address
+                </label>
+                <input
+                  name="email"
+                  type="email"
+                  value={form.email}
+                  onChange={handleChange}
+                  placeholder="name@company.com"
+                  autoComplete="off"
+                  className="h-10 w-full border border-slate-200 bg-slate-50 rounded-lg px-3 text-sm font-medium text-slate-900 outline-none focus:border-slate-400 focus:bg-white transition-all"
+                />
+              </div>
+            )}
+
+            <div>
+              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                Username
+              </label>
+              <input
+                name="username"
+                value={form.username}
+                onChange={handleChange}
+                placeholder="username"
+                autoComplete="off"
+                className="h-10 w-full border border-slate-200 bg-slate-50 rounded-lg px-3 text-sm font-medium text-slate-900 outline-none focus:border-slate-400 focus:bg-white transition-all"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                Password
+              </label>
+              <input
+                name="password"
+                type="password"
+                value={form.password}
+                onChange={handleChange}
+                placeholder="••••••••"
+                autoComplete="new-password"
+                className="h-10 w-full border border-slate-200 bg-slate-50 rounded-lg px-3 text-sm font-medium text-slate-900 outline-none focus:border-slate-400 focus:bg-white transition-all"
+              />
+            </div>
+
+            {error && <p className="text-xs font-semibold text-red-500">{error}</p>}
+            {success && <p className="text-xs font-semibold text-emerald-600">{success}</p>}
+
+            <button
+              type="submit"
+              className="h-10 w-full bg-slate-900 rounded-lg text-white font-medium text-sm hover:bg-slate-800 transition-colors"
+            >
+              {isRegister ? "Create account" : "Sign in"}
+            </button>
+          </form>
+
+          <button
+            type="button"
+            onClick={() => {
+              setIsRegister(!isRegister);
+              setError("");
+              setSuccess("");
+              resetForm();
+            }}
+            className="mt-5 block w-full text-center text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors"
+          >
+            {isRegister ? "Already registered? Login" : "Need account? Register"}
+          </button>
+        </div>
+      </div>
     </div>
-
-    <h2 className="text-center text-[22px] font-semibold uppercase tracking-wide">
-      {isRegister ? "Register" : "Login"}
-    </h2>
-
-    <p className="mt-1 text-center text-xs text-blue-200">
-      {isRegister
-        ? "Create your dashboard access"
-        : "Login with your registered credentials"}
-    </p>
-
-    <form
-      onSubmit={isRegister ? handleRegister : handleLogin}
-      className="mt-5 space-y-3"
-    >
-      {isRegister && (
-        <input
-          name="email"
-          type="email"
-          value={form.email}
-          onChange={handleChange}
-          placeholder="Email"
-          autoComplete="off"
-          className="h-10 w-full border border-[#004AAD] bg-[#05143C] px-4 text-sm font-semibold text-white outline-none placeholder:text-blue-300 focus:border-cyan-400"
-        />
-      )}
-
-      <input
-        name="username"
-        value={form.username}
-        onChange={handleChange}
-        placeholder="Username"
-        autoComplete="off"
-        className="h-10 w-full border border-[#004AAD] bg-[#05143C] px-4 text-sm font-semibold text-white outline-none placeholder:text-blue-300 focus:border-cyan-400"
-      />
-
-      <input
-        name="password"
-        type="password"
-        value={form.password}
-        onChange={handleChange}
-        placeholder="Password"
-        autoComplete="new-password"
-        className="h-10 w-full border border-[#004AAD] bg-[#05143C] px-4 text-sm font-semibold text-white outline-none placeholder:text-blue-300 focus:border-cyan-400"
-      />
-
-      {error && <p className="text-sm font-bold text-red-400">{error}</p>}
-
-      {success && (
-        <p className="text-sm font-normal text-emerald-400">{success}</p>
-      )}
-
-      <button
-        type="submit"
-        className="h-10 w-full bg-[#004AAD] border border-cyan-400 text-white font-semibold uppercase tracking-[0.1em] hover:bg-[#0058d6]"
-      >
-        {isRegister ? "Register" : "Login"}
-      </button>
-    </form>
-
-    <button
-      type="button"
-      onClick={() => {
-        setIsRegister(!isRegister);
-        setError("");
-        setSuccess("");
-        resetForm();
-      }}
-      className="mt-4 block w-full text-center text-sm font-medium text-cyan-300 hover:text-white"
-    >
-      {isRegister ? "Already registered? Login" : "Need account? Register"}
-    </button>
-  </div>
-</div>
   );
 }

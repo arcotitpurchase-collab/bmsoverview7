@@ -5031,6 +5031,8 @@ import { Activity, ArrowLeft, Gauge, Maximize2, Radio, ShieldAlert, X, Zap } fro
 import aiLogo from "../assets/AI LOGO.png";
 import { useNavigate } from "react-router-dom";
 import prestigeLogo from "../assets/ser-removebg.png";
+import SlideOutDrawer from "../components/SlideOutDrawer";
+import DrawerDetailPanel from "../components/DrawerDetailPanel";
 import {
   Area,
   AreaChart,
@@ -5089,90 +5091,36 @@ const OverviewBox = ({
     off: false,
   },
 }) => {
-  const conditions = [
-    {
-      key: "on",
-      label: "ON",
-      value: liveStatus.on ? "Active" : "Inactive",
-      active: liveStatus.on,
-      color: "emerald",
-    },
-    {
-      key: "healthy",
-      label: "HEALTHY",
-      value: liveStatus.healthy ? "Normal" : "Warning",
-      active: liveStatus.healthy,
-      color: "yellow",
-    },
-    {
-      key: "off",
-      label: "OFF",
-      value: liveStatus.off ? "Stopped" : "No Fault",
-      active: liveStatus.off,
-      color: "red",
-    },
-  ];
-
-  const colorClasses = {
-    emerald: {
-      dot: "bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.9)]",
-      text: "text-emerald-400",
-    },
-    yellow: {
-      dot: "bg-yellow-400 shadow-[0_0_12px_rgba(250,204,21,0.9)]",
-      text: "text-yellow-400",
-    },
-    red: {
-      dot: "bg-red-500 shadow-[0_0_12px_rgba(239,68,68,0.9)]",
-      text: "text-red-500",
-    },
-  };
+  const statusColor = liveStatus.off ? 'bg-rose-500' : (!liveStatus.healthy ? 'bg-amber-500' : 'bg-indigo-500');
 
   return (
     <div
       onClick={onClick}
-      className="h-[145px] w-full bg-[#081F5C] border-2 border-[#004AAD] text-white rounded-[10px] shadow-xl panel-active-glow flex flex-col text-center cursor-pointer overflow-hidden"
+      className="h-[90px] w-full bg-white border border-slate-200 rounded-lg shadow-sm flex flex-col relative cursor-pointer overflow-hidden hover:border-indigo-300 hover:shadow-md transition-all group"
     >
-     <div className="flex-1 flex flex-col items-center justify-center px-4">
-  <h4 className="text-xl font-bold uppercase tracking-[0.05em] text-white">
-    {title}
-  </h4>
+      {/* Top Status Bar */}
+      <div className={`h-1 w-full ${statusColor}`} />
+      
+      <div className="flex-1 px-4 py-3 flex flex-col justify-center relative">
+        <h4 className="text-sm font-bold text-slate-800 tracking-wide group-hover:text-indigo-700 transition-colors">
+          {title}
+        </h4>
+        <span className="mt-0.5 text-[10px] text-slate-500 font-medium uppercase tracking-wider">
+          {subtitle}
+        </span>
 
-  <span className="mt-1 text-[11px] text-slate-300 font-medium">
-    {subtitle}
-  </span>
-</div>
-
-      <div className="grid grid-cols-3 border-t border-[#004AAD]/60 bg-[#061746]">
-        {conditions.map((item) => {
-          const c = colorClasses[item.color];
-
-          return (
-            <div
-              key={item.key}
-              className="py-2 flex flex-col items-center justify-center border-r last:border-r-0 border-[#004AAD]/40"
-            >
-              <div className="flex items-center gap-1.5">
-                <span
-                  className={`h-2.5 w-2.5 rounded-full ${
-                    item.active ? c.dot : "bg-slate-600 opacity-40"
-                  }`}
-                />
-                <span
-                  className={`text-[10px] font-black uppercase ${
-                    item.active ? c.text : "text-slate-500"
-                  }`}
-                >
-                  {item.label}
-                </span>
-              </div>
-
-              <span className="mt-1 text-[8px] font-semibold text-slate-300 uppercase tracking-wide">
-                {item.value}
-              </span>
-            </div>
-          );
-        })}
+        {/* Status Indicators */}
+        <div className="absolute right-3 top-1/2 -translate-y-1/2 flex flex-col gap-1.5">
+          <div className="flex items-center gap-1.5" title="Power Status">
+            <div className={`w-1.5 h-1.5 rounded-full ${liveStatus.on ? 'bg-emerald-500' : 'bg-slate-300'}`} />
+          </div>
+          <div className="flex items-center gap-1.5" title="Health Status">
+            <div className={`w-1.5 h-1.5 rounded-full ${liveStatus.healthy ? 'bg-emerald-500' : 'bg-amber-400'}`} />
+          </div>
+          <div className="flex items-center gap-1.5" title="Fault Status">
+            <div className={`w-1.5 h-1.5 rounded-full ${liveStatus.off ? 'bg-rose-500' : 'bg-slate-300'}`} />
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -5180,53 +5128,19 @@ const OverviewBox = ({
 
 
 const FlowLineH = () => (
-  <div className="h-[4px] w-full bg-cyan-400 relative overflow-hidden">
-    <div className="flow-pulse-horizontal" />
-  </div>
+  <div className="h-[3px] w-full bg-slate-300" />
 );
 
 const FlowLineV = () => (
-  <div className="w-[4px] h-full bg-cyan-400 relative overflow-hidden">
-    <div className="flow-pulse-vertical" />
-  </div>
+  <div className="w-[3px] h-full bg-slate-300" />
 );
 
  const PopupShell = ({ title, children, onBack }) => (
-  <div className="fixed left-0 right-0 top-[72px] bottom-0 z-[999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-5">
-<div className="w-full max-w-7xl h-[calc(100vh-110px)] overflow-y-auto bg-slate-50 border-2 border-[#004AAD] rounded-xl shadow-2xl p-6 relative">      <div className="sticky top-0 z-20 bg-slate-50 border-b border-slate-200 pb-4 mb-6 flex items-center justify-between">
-        <div>
-          <span className="text-[10px] font-black tracking-[0.25em] uppercase text-[#004AAD]">
-            BMS Detail View
-          </span>
-          <h2 className="text-xl font-black text-[#081F5C] uppercase mt-1">
-            {title}
-          </h2>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {onBack && (
-            <button
-              type="button"
-              onClick={onBack}
-              className="h-9 w-9 rounded bg-[#004AAD] text-white flex items-center justify-center hover:bg-[#003A86] transition-colors"
-            >
-              ←
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setActivePopup(null)}
-            className="h-9 w-9 rounded bg-[#081F5C] text-white flex items-center justify-center hover:bg-[#0A276E] transition-colors"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-      </div>
-
+  <SlideOutDrawer isOpen={true} onClose={() => setActivePopup(null)} title={title}>
+    <div className="p-6">
       {children}
     </div>
-  </div>
+  </SlideOutDrawer>
 );
 
 const sourceAnalytics = {
@@ -8992,75 +8906,16 @@ const BuildingsPopup = () => {
 
   return (
 
-    <main className="min-h-screen bg-white text-[#081F5C] flex flex-col font-sans">
-  
-
-<header className="sticky top-0 z-[1000] h-[72px] bg-[#081F5C] border-b-4 border-[#004AAD] px-4 text-white shadow-md">
-  <div className="h-full mx-auto max-w-7xl flex justify-between items-center">
-
-
-    {/* LEFT */}
-<div
-  onClick={() => setActivePopup(null)}
-  className="ml-1 flex items-center cursor-pointer"
->
-  <div className="flex flex-col justify-center">
-    <h1 className="text-[26px] font-semibold tracking-[0.18em] text-white leading-none uppercase">
-      ARCOT
-      <span className="text-[#67E8F9] ml-2">
-        IIoT 1.0
-      </span>
-    </h1>
-
-    <span className="mt-1 text-[9px] uppercase tracking-[0.35em] text-blue-300 font-medium">
-      Industrial Internet of Things
-    </span>
-  </div>
-
-  <div className="h-[58px] border-l border-[#004AAD] ml-5"></div>
-
-  <img
-  src={prestigeLogo}
-  alt="Prestige Group"
-  className="h-[60px] w-[110px] object-cover"
-/>
- 
-
-</div>
-
-
-
-    {/* RIGHT */}
-  <div className="flex items-center gap-3">
-  <button
-    onClick={() => navigate("/overview")}
-    className="h-[32px] px-4 bg-[#004AAD] border border-cyan-400 text-white text-[10px] font-black tracking-[0.15em] uppercase hover:bg-[#0058d6]"
-  >
-    Overview
-  </button>
-
-  <div className="flex items-center gap-2 bg-[#05143C] border border-[#004AAD] px-3 py-1.5 rounded-sm">
-    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]" />
-    <span className="text-[10px] font-bold tracking-[0.15em]">
-      BLE CONNECTED
-    </span>
-  </div>
-
-  <button
-    onClick={() => {
-      localStorage.removeItem("bmsLoggedIn");
-      navigate("/auth");
-    }}
-    className="h-[32px] px-4 bg-red-600 border border-red-400 text-white text-[10px] font-black tracking-[0.15em] uppercase hover:bg-red-700"
-  >
-    Logout
-  </button>
-</div>
-  </div>
-</header>
+    <div className="h-full flex flex-col font-sans">
       
-
-<section className="w-full h-[calc(100vh-72px)] bg-slate-50 px-8 pt-2 pb-4 overflow-hidden">
+<section 
+  className="w-full h-full px-8 py-6 overflow-auto"
+  style={{
+    backgroundColor: '#f8fafc',
+    backgroundImage: 'radial-gradient(#cbd5e1 1px, transparent 1px)',
+    backgroundSize: '24px 24px'
+  }}
+>
   <div className="w-full h-full flex flex-col justify-start">
 
     {/* ROW 1: SOURCE → FEEDERS → TRANSFORMER → LT KIOSK */}
@@ -9153,32 +9008,232 @@ const BuildingsPopup = () => {
   </div>
 </section>
 
-      {activePopup === "source" && <SourcePopup />}
-      {activePopup === "feeders" && <FeederPopup />}
-      {activePopup === "transformers" && <TransformersPopup />}
-      {activePopup === "kiosks" && <KioskPopup />}
-      {activePopup === "busbars" && <BusbarPopup />}
-      {activePopup === "pccMain" && <PCCMainPopup />}
-{activePopup === "wing1" && <Pcc1Popup />}
-{activePopup === "wing2" && <Pcc2Popup />}
-{activePopup === "raisingMain" && <RaisingMainPopup />}
-{activePopup === "buildings" && <BuildingsPopup />}
+      {/* ── Source Drawer ─────────────────────────────── */}
+      <SlideOutDrawer isOpen={activePopup === "source"} onClose={() => setActivePopup(null)} title="33kV Source">
+        <DrawerDetailPanel
+          title="33kV Incoming Source"
+          subtitle="Central Control Panel · Grid / DG Input"
+          status="Online"
+          metrics={[
+            { label: "Energy (kWh)", value: "1,280", unit: "kWh", trend: 2.1, color: "indigo" },
+            { label: "Apparent (kVh)", value: "1,195", unit: "kVh", trend: 1.4, color: "emerald" },
+            { label: "Current", value: "420", unit: "A", trend: 0.8, color: "amber" },
+            { label: "Voltage", value: "33.0", unit: "kV", trend: 0.1, color: "indigo" },
+            { label: "Power Factor", value: "0.98", trend: 0.3, color: "emerald" },
+            { label: "Load", value: "78", unit: "%", trend: 1.5, color: "amber" },
+          ]}
+          loads={[
+            { label: "System Load", value: 78 },
+            { label: "Health Index", value: 94 },
+          ]}
+          subComponents={[
+            { name: "INC-1 Incoming Feeder", status: "Active", detail: "Primary 33kV grid feed", value: "420 A" },
+            { name: "INC-2 Incoming Feeder", status: "Stable", detail: "Secondary 33kV grid feed", value: "415 A" },
+            { name: "Outgoing Busbar", status: "Online", detail: "HT busbar distribution", value: "33.0 kV" },
+            { name: "Metering Unit", status: "Online", detail: "Revenue class energy meter", value: "1,280 kWh" },
+          ]}
+        />
+      </SlideOutDrawer>
 
-{activePopup === "overview" && <OverviewPopup />}
+      {/* ── Feeders Drawer ────────────────────────────── */}
+      <SlideOutDrawer isOpen={activePopup === "feeders"} onClose={() => setActivePopup(null)} title="33kV Feeders">
+        <DrawerDetailPanel
+          title="33kV Feeder Panel"
+          subtitle="HT Switchgear · 1 Incoming / 6 Outgoing"
+          status="Online"
+          metrics={[
+            { label: "Energy (kWh)", value: "1,385", unit: "kWh", trend: 1.8, color: "indigo" },
+            { label: "Apparent (kVh)", value: "1,260", unit: "kVh", trend: 1.2, color: "emerald" },
+            { label: "Current", value: "410", unit: "A", trend: -0.5, color: "amber" },
+            { label: "Voltage", value: "33.0", unit: "kV", trend: 0.0, color: "indigo" },
+            { label: "Power Factor", value: "0.97", trend: -0.1, color: "emerald" },
+            { label: "Load", value: "76", unit: "%", trend: 0.9, color: "amber" },
+          ]}
+          loads={[
+            { label: "Feeder Load", value: 76 },
+            { label: "Health Index", value: 93 },
+          ]}
+          subComponents={[
+            { name: "Feeder F1", status: "Active", detail: "Outgoing to TR-1 & TR-2", value: "68 A" },
+            { name: "Feeder F2", status: "Active", detail: "Outgoing to TR-3 & TR-4", value: "71 A" },
+            { name: "Feeder F3", status: "Active", detail: "Outgoing to TR-5 & TR-6", value: "65 A" },
+            { name: "Feeder F4", status: "Stable", detail: "Reserve feeder", value: "70 A" },
+            { name: "Feeder F5", status: "Active", detail: "Outgoing to LT-1", value: "69 A" },
+            { name: "Feeder F6", status: "Active", detail: "Outgoing to LT-2", value: "67 A" },
+          ]}
+        />
+      </SlideOutDrawer>
+
+      {/* ── Transformers Drawer ───────────────────────── */}
+      <SlideOutDrawer isOpen={activePopup === "transformers"} onClose={() => setActivePopup(null)} title="Transformers">
+        <DrawerDetailPanel
+          title="Power Transformers"
+          subtitle="33kV / 433V · 6 Units Active"
+          status="Healthy"
+          metrics={[
+            { label: "Oil Temp", value: "62", unit: "°C", trend: 0.5, color: "amber" },
+            { label: "Winding Temp", value: "68", unit: "°C", trend: 0.8, color: "amber" },
+            { label: "Load", value: "74", unit: "%", trend: 1.2, color: "indigo" },
+            { label: "Power Factor", value: "0.97", trend: 0.1, color: "emerald" },
+          ]}
+          loads={[
+            { label: "Average Load", value: 74 },
+            { label: "Thermal Health", value: 88 },
+          ]}
+          subComponents={[
+            { name: "TR-1", status: "Active", detail: "Oil: 62°C · Winding: 68°C", value: "68%" },
+            { name: "TR-2", status: "Active", detail: "Oil: 60°C · Winding: 66°C", value: "62%" },
+            { name: "TR-3", status: "Active", detail: "Oil: 64°C · Winding: 70°C", value: "74%" },
+            { name: "TR-4", status: "Active", detail: "Oil: 61°C · Winding: 67°C", value: "65%" },
+            { name: "TR-5", status: "Active", detail: "Oil: 65°C · Winding: 71°C", value: "78%" },
+            { name: "TR-6", status: "Active", detail: "Oil: 59°C · Winding: 64°C", value: "72%" },
+          ]}
+        />
+      </SlideOutDrawer>
+
+      {/* ── LT Kiosk Drawer ───────────────────────────── */}
+      <SlideOutDrawer isOpen={activePopup === "kiosks"} onClose={() => setActivePopup(null)} title="LT Kiosk">
+        <DrawerDetailPanel
+          title="LT Kiosk Panel"
+          subtitle="433V Distribution · 6 Kiosks"
+          status="Online"
+          metrics={[
+            { label: "Voltage", value: "433", unit: "V", trend: 0.1, color: "indigo" },
+            { label: "Current", value: "380", unit: "A", trend: 1.1, color: "amber" },
+            { label: "Load", value: "72", unit: "%", trend: 0.7, color: "indigo" },
+            { label: "Power Factor", value: "0.96", trend: -0.2, color: "emerald" },
+          ]}
+          loads={[
+            { label: "Panel Load", value: 72 },
+            { label: "Breaker Health", value: 98 },
+          ]}
+          subComponents={[
+            { name: "Kiosk K-1", status: "Online", detail: "Wing A distribution", value: "433 V" },
+            { name: "Kiosk K-2", status: "Online", detail: "Wing A distribution", value: "432 V" },
+            { name: "Kiosk K-3", status: "Online", detail: "Wing B distribution", value: "433 V" },
+            { name: "Kiosk K-4", status: "Online", detail: "Wing B distribution", value: "431 V" },
+            { name: "Kiosk K-5", status: "Online", detail: "Common services", value: "433 V" },
+            { name: "Kiosk K-6", status: "Online", detail: "Common services", value: "432 V" },
+          ]}
+        />
+      </SlideOutDrawer>
+
+      {/* ── Busduct Drawer ────────────────────────────── */}
+      <SlideOutDrawer isOpen={activePopup === "busbars"} onClose={() => setActivePopup(null)} title="LT Busduct">
+        <DrawerDetailPanel
+          title="LT Busduct"
+          subtitle="433V Busduct Distribution System"
+          status="Online"
+          metrics={[
+            { label: "Voltage (R)", value: "432", unit: "V", trend: 0.0, color: "indigo" },
+            { label: "Voltage (Y)", value: "431", unit: "V", trend: 0.1, color: "indigo" },
+            { label: "Load", value: "68", unit: "%", trend: 0.8, color: "amber" },
+            { label: "Temperature", value: "42", unit: "°C", trend: 0.3, color: "amber" },
+          ]}
+          loads={[
+            { label: "Busduct Load", value: 68 },
+            { label: "Thermal Health", value: 91 },
+          ]}
+          subComponents={[
+            { name: "BUS-1", status: "Online", detail: "Wing A vertical bus", value: "68%" },
+            { name: "BUS-2", status: "Online", detail: "Wing A vertical bus", value: "65%" },
+            { name: "BUS-3", status: "Online", detail: "Wing B vertical bus", value: "70%" },
+            { name: "BUS-4", status: "Online", detail: "Wing B vertical bus", value: "67%" },
+          ]}
+        />
+      </SlideOutDrawer>
+
+      {/* ── PCC Main Drawer ───────────────────────────── */}
+      <SlideOutDrawer isOpen={activePopup === "pccMain"} onClose={() => setActivePopup(null)} title="PCC Main">
+        <DrawerDetailPanel
+          title="PCC Main Panel"
+          subtitle="Wing 1 + Wing 2 Distribution"
+          status="Online"
+          metrics={[
+            { label: "Voltage", value: "430", unit: "V", trend: 0.0, color: "indigo" },
+            { label: "Current", value: "350", unit: "A", trend: 1.2, color: "amber" },
+            { label: "Load", value: "70", unit: "%", trend: 0.6, color: "indigo" },
+            { label: "Power Factor", value: "0.97", trend: 0.1, color: "emerald" },
+          ]}
+          loads={[
+            { label: "PCC Load", value: 70 },
+            { label: "Breaker Status", value: 96 },
+          ]}
+          subComponents={[
+            { name: "PCC Wing-1", status: "Active", detail: "Wing 1 power distribution", value: "175 A" },
+            { name: "PCC Wing-2", status: "Active", detail: "Wing 2 power distribution", value: "175 A" },
+            { name: "Tie Breaker", status: "Online", detail: "Inter-wing tie", value: "N/C" },
+            { name: "Bus Coupler", status: "Stable", detail: "Section coupler", value: "OK" },
+          ]}
+        />
+      </SlideOutDrawer>
+
+      {/* ── Raising Main Drawer ───────────────────────── */}
+      <SlideOutDrawer isOpen={activePopup === "raisingMain"} onClose={() => setActivePopup(null)} title="Raising Main">
+        <DrawerDetailPanel
+          title="Raising Main"
+          subtitle="Vertical Floor Distribution · 4 Risers"
+          status="Online"
+          metrics={[
+            { label: "Voltage", value: "430", unit: "V", trend: 0.1, color: "indigo" },
+            { label: "Current", value: "310", unit: "A", trend: 0.8, color: "amber" },
+            { label: "Load", value: "65", unit: "%", trend: 0.5, color: "indigo" },
+            { label: "Power Factor", value: "0.97", trend: 0.0, color: "emerald" },
+          ]}
+          loads={[
+            { label: "Riser Load", value: 65 },
+            { label: "Cable Health", value: 95 },
+          ]}
+          subComponents={[
+            { name: "RM-A1", status: "Active", detail: "Wing A Riser 1 (Floors 1–10)", value: "155 A" },
+            { name: "RM-A2", status: "Active", detail: "Wing A Riser 2 (Floors 11–20)", value: "148 A" },
+            { name: "RM-B1", status: "Active", detail: "Wing B Riser 1 (Floors 1–10)", value: "160 A" },
+            { name: "RM-B2", status: "Active", detail: "Wing B Riser 2 (Floors 11–20)", value: "152 A" },
+          ]}
+        />
+      </SlideOutDrawer>
+
+      {/* ── Buildings Drawer ──────────────────────────── */}
+      <SlideOutDrawer isOpen={activePopup === "buildings"} onClose={() => setActivePopup(null)} title="Wings / Buildings">
+        <DrawerDetailPanel
+          title="Wing Distribution"
+          subtitle="Wing A + Wing B · 20 Floors Each"
+          status="Healthy"
+          metrics={[
+            { label: "Wing A Load", value: "402", unit: "kW", trend: 1.1, color: "indigo" },
+            { label: "Wing B Load", value: "410", unit: "kW", trend: 0.9, color: "emerald" },
+            { label: "Total Floors", value: "40", trend: 0, color: "indigo" },
+            { label: "Active Zones", value: "76", trend: 0, color: "emerald" },
+          ]}
+          loads={[
+            { label: "Wing A Load", value: 68 },
+            { label: "Wing B Load", value: 71 },
+          ]}
+          subComponents={[
+            { name: "Wing A", status: "Healthy", detail: "20 Floors · 40 Tenant Zones", value: "402 kW", path: "/building/sky-1" },
+            { name: "Wing B", status: "Healthy", detail: "20 Floors · 40 Tenant Zones", value: "410 kW", path: "/building/sky-2" },
+          ]}
+        />
+      </SlideOutDrawer>
+
+      {/* PCC1 / PCC2 / Overview kept as-is */}
+      {activePopup === "wing1" && <Pcc1Popup />}
+      {activePopup === "wing2" && <Pcc2Popup />}
+      {activePopup === "overview" && <OverviewPopup />}
 
 
-      <footer className="bg-slate-100 border-t border-slate-200 py-6 px-6 text-slate-500 text-xs">
-        <div className="mx-auto max-w-7xl flex flex-col sm:flex-row justify-between items-center gap-4 font-semibold">
-          <p>© 2026 Arcot Industries. All systems operational.</p>
+      <footer className="bg-white border-t border-slate-200 py-3 px-6 text-slate-500 text-xs shrink-0 z-40">
+        <div className="flex justify-between items-center font-medium">
+          <p>© 2026 Arcot Industries.</p>
           <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1"><ShieldAlert className="w-4 h-4 text-emerald-600" /> System Integrity: 100%</span>
+            <span className="flex items-center gap-1"><ShieldAlert className="w-3 h-3 text-emerald-500" /> System Integrity: 100%</span>
             <span>Refreshed: Live Telemetry</span>
           </div>
         </div>
       </footer>
 
       
-    </main>
+    </div>
   );
 }
 

@@ -161,15 +161,6 @@
 //             <span className="w-2 h-2 rounded-full bg-emerald-500" />
 //             <span>Telemetry Calibrated</span>
 //           </div>
-//         </div>
-//       </footer>
-      
-//     </main>
-//   );
-// }
-
-
-
 import React from "react";
 import { Link, useParams } from "react-router-dom";
 import {
@@ -179,10 +170,9 @@ import {
   Gauge,
   Thermometer,
   Zap,
-  Cpu,
+  Wifi,
   CheckCircle,
   AlertTriangle,
-  Wifi,
 } from "lucide-react";
 import { clients } from "../data/bmsData";
 
@@ -197,50 +187,35 @@ export default function ClientOverview() {
     clients[startIndex + clientNumber - 1] || `Client ${clientId}`;
 
   const clientData = getSampleClientRealtimeData(floorNumber, clientNumber);
-
   const hasAlert = clientData.alerts.count > 0;
+  
+  const [activeTab, setActiveTab] = React.useState("power");
 
   return (
-    <main className="min-h-screen bg-white text-[#081F5C] flex flex-col font-sans">
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-[#071B4D] border-b border-[#004AAD] px-4 sm:px-6 py-3 text-white shadow-sm">
-        <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center gap-3 justify-between">
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            <Link
-              to={`/building/${buildingId}/floor/${floorId}`}
-              className="inline-flex items-center gap-2 bg-[#004AAD] hover:bg-[#003b8a] text-white border border-blue-400/60 px-3 py-2 text-[10px] font-black transition-colors uppercase tracking-widest"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Back
-            </Link>
-
-            <div>
-              <p className="text-[8px] font-black tracking-[0.35em] text-blue-300 uppercase">
-                ARCOT IIoT Command Center
-              </p>
-              <h1 className="text-base sm:text-lg font-black tracking-wider text-white uppercase">
-                {clientName} Monitoring Console
-              </h1>
-            </div>
+    <div className="h-full bg-slate-50 text-slate-900 flex flex-col font-sans">
+      <section className="flex-1 w-full max-w-[1500px] mx-auto px-4 py-6">
+        
+        <div className="mb-6 flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 uppercase">
+              {clientName}
+            </h1>
+            <p className="text-sm text-slate-500 font-medium mt-1">
+              Building {buildingId.toUpperCase()} • Floor {floorId} • Zone {clientId}
+            </p>
           </div>
-
-          <span className="flex items-center gap-2 bg-[#05143C] border border-[#004AAD]/70 px-3 py-1.5 text-[9px] font-black tracking-widest text-white uppercase">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            {buildingId.toUpperCase()} / Floor {floorId} / Zone {clientId}
-          </span>
+          <div className="flex gap-2">
+             <button className="px-4 py-2 bg-white border border-slate-200 text-sm font-medium rounded-lg shadow-sm hover:bg-slate-50">Generate Invoice</button>
+             <button className="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg shadow-sm hover:bg-indigo-700">Client Settings</button>
+          </div>
         </div>
-      </header>
 
-      {/* Main content */}
-      <section className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6">
         {/* Status Banner */}
-        <div className="bg-[#071B4D] border border-[#004AAD] p-5 text-white shadow-sm mb-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 relative overflow-hidden">
-          <div className="absolute top-0 inset-x-0 h-[2px] bg-[#00E5FF]" />
-
+        <div className="bg-white border border-slate-200 p-5 rounded-xl shadow-sm mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div className="flex items-center gap-3">
             <div
-              className={`bg-[#05143C] p-2.5 border border-blue-900 rounded-full ${
-                hasAlert ? "text-yellow-300" : "text-emerald-400"
+              className={`p-2.5 rounded-full ${
+                hasAlert ? "bg-amber-50 text-amber-600" : "bg-emerald-50 text-emerald-600"
               }`}
             >
               {hasAlert ? (
@@ -251,198 +226,197 @@ export default function ClientOverview() {
             </div>
 
             <div>
-              <span className="text-[8px] font-black text-blue-300 tracking-[0.3em] block uppercase">
-                Client Realtime Status
+              <span className="text-[10px] font-bold text-slate-500 tracking-wider block uppercase">
+                Client Status
               </span>
-              <h2 className="text-lg font-black mt-0.5 tracking-wide">
-                {hasAlert ? "Attention Required" : "All Subsystems Normal"}
+              <h2 className="text-lg font-bold text-slate-900 mt-0.5">
+                {hasAlert ? "Attention Required" : "All Systems Normal"}
               </h2>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <SummaryBox label="Load" value={clientData.energy.demand} />
-            <SummaryBox label="Temp" value={clientData.comfort.roomTemp} />
-            <SummaryBox label="PF" value={clientData.energy.pf} />
-            <SummaryBox label="Alerts" value={clientData.alerts.count} />
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <SummaryBox label="Demand" value={clientData.energy.demand} />
+            <SummaryBox label="Temperature" value={clientData.comfort.roomTemp} />
+            <SummaryBox label="Power Factor" value={clientData.energy.pf} />
+            <SummaryBox label="Active Alerts" value={clientData.alerts.count} />
           </div>
         </div>
 
-        {/* Monitoring Panels */}
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <InstrumentPanel title="AHU / HVAC" icon={Fan}>
-            <MetricRow
-              label="AHU-1"
-              value={clientData.hvac.ahu1}
-              tone={clientData.hvac.ahu1 === "Running" ? "healthy" : "warning"}
-            />
-            <MetricRow
-              label="AHU-2"
-              value={clientData.hvac.ahu2}
-              tone={clientData.hvac.ahu2 === "Running" ? "healthy" : "warning"}
-            />
-            <MetricRow label="Supply Temp" value={clientData.hvac.supplyTemp} />
-            <MetricRow label="Return Temp" value={clientData.hvac.returnTemp} />
-            <MetricRow label="Humidity" value={clientData.hvac.humidity} />
-          </InstrumentPanel>
-
-          <InstrumentPanel title="LDB / Lighting" icon={Lightbulb}>
-            <MetricRow label="Zone A" value={clientData.lighting.zoneA} />
-            <MetricRow label="Zone B" value={clientData.lighting.zoneB} />
-            <MetricRow label="Zone C" value={clientData.lighting.zoneC} />
-            <MetricRow label="Lighting Load" value={clientData.lighting.load} />
-            <MetricRow label="Mode" value={clientData.lighting.mode} />
-          </InstrumentPanel>
-
-          <InstrumentPanel title="EMS / Energy" icon={Gauge}>
-            <MetricRow label="Energy Used" value={clientData.energy.kwh} />
-            <MetricRow label="Demand" value={clientData.energy.demand} />
-            <MetricRow label="Apparent" value={clientData.energy.kva} />
-            <MetricRow label="Power Factor" value={clientData.energy.pf} />
-            <MetricRow label="Voltage" value={clientData.energy.voltage} />
-            <MetricRow label="Current" value={clientData.energy.current} />
-          </InstrumentPanel>
-
-          <InstrumentPanel title="Comfort / IAQ" icon={Thermometer}>
-            <MetricRow label="Room Temp" value={clientData.comfort.roomTemp} />
-            <MetricRow label="CO₂" value={clientData.comfort.co2} />
-            <MetricRow label="PM2.5" value={clientData.comfort.pm25} />
-            <MetricRow
-              label="AQI"
-              value={clientData.comfort.aqi}
-              tone={clientData.comfort.aqi === "Good" ? "healthy" : "warning"}
-            />
-            <MetricRow label="Occupancy" value={clientData.comfort.occupancy} />
-          </InstrumentPanel>
-
-          <InstrumentPanel title="Power Quality" icon={Zap}>
-            <MetricRow label="Frequency" value={clientData.power.frequency} />
-            <MetricRow
-              label="Voltage"
-              value={clientData.power.voltageStatus}
-              tone={
-                clientData.power.voltageStatus === "Normal"
-                  ? "healthy"
-                  : "warning"
-              }
-            />
-            <MetricRow
-              label="Load"
-              value={clientData.power.loadStatus}
-              tone={
-                clientData.power.loadStatus === "Normal"
-                  ? "healthy"
-                  : "warning"
-              }
-            />
-            <MetricRow
-              label="Fault"
-              value={clientData.power.faultAlarm}
-              tone={clientData.power.faultAlarm === "None" ? "healthy" : "warning"}
-            />
-            <MetricRow label="Comms" value={clientData.power.communication} />
-          </InstrumentPanel>
-
-          <InstrumentPanel title="Communication" icon={Wifi}>
-            <MetricRow label="Meter Link" value={clientData.communication.meterLink} />
-            <MetricRow
-              label="Controller"
-              value={clientData.communication.controllerLink}
-            />
-            <MetricRow label="Last Update" value={clientData.communication.lastUpdate} />
-            <MetricRow label="Alerts" value={clientData.alerts.count} />
-            <MetricRow
-              label="Health"
-              value={clientData.alerts.health}
-              tone={clientData.alerts.health === "Normal" ? "healthy" : "warning"}
-            />
-          </InstrumentPanel>
+        {/* Tab Navigation */}
+        <div className="flex items-center gap-2 mb-5 border-b border-slate-200 pb-px">
+          {[
+            { id: 'power', label: 'Power & Energy' },
+            { id: 'hvac', label: 'HVAC & Comfort' },
+            { id: 'diagnostics', label: 'System Diagnostics' }
+          ].map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-5 py-2.5 text-sm font-bold uppercase tracking-wider transition-colors ${
+                activeTab === tab.id
+                  ? "text-indigo-600 border-b-2 border-indigo-600"
+                  : "text-slate-500 hover:text-slate-700"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
-       
+        {/* Tab Content */}
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {activeTab === 'power' && (
+            <>
+              <InstrumentPanel title="EMS / Energy" icon={Gauge}>
+                <MetricRow label="Energy Consumption" value={clientData.energy.kwh} />
+                <MetricRow label="Demand Limit" value={clientData.energy.demand} />
+                <MetricRow label="Apparent Energy" value={clientData.energy.kva} />
+                <MetricRow label="Power Factor" value={clientData.energy.pf} />
+                <MetricRow label="Average Voltage" value={clientData.energy.voltage} />
+                <MetricRow label="Average Current" value={clientData.energy.current} />
+              </InstrumentPanel>
+
+              <InstrumentPanel title="LDB / Lighting" icon={Lightbulb}>
+                <MetricRow label="Zone A" value={clientData.lighting.zoneA} />
+                <MetricRow label="Zone B" value={clientData.lighting.zoneB} />
+                <MetricRow label="Zone C" value={clientData.lighting.zoneC} />
+                <MetricRow label="Lighting Load" value={clientData.lighting.load} />
+                <MetricRow label="Control Mode" value={clientData.lighting.mode} />
+              </InstrumentPanel>
+            </>
+          )}
+
+          {activeTab === 'hvac' && (
+            <>
+              <InstrumentPanel title="AHU / HVAC" icon={Fan}>
+                <MetricRow
+                  label="AHU-1"
+                  value={clientData.hvac.ahu1}
+                  status={clientData.hvac.ahu1 === "Running" ? "healthy" : "warning"}
+                />
+                <MetricRow
+                  label="AHU-2"
+                  value={clientData.hvac.ahu2}
+                  status={clientData.hvac.ahu2 === "Running" ? "healthy" : "warning"}
+                />
+                <MetricRow label="Supply Temperature" value={clientData.hvac.supplyTemp} />
+                <MetricRow label="Return Temperature" value={clientData.hvac.returnTemp} />
+                <MetricRow label="Humidity" value={clientData.hvac.humidity} />
+              </InstrumentPanel>
+
+              <InstrumentPanel title="Comfort / IAQ" icon={Thermometer}>
+                <MetricRow label="Room Temperature" value={clientData.comfort.roomTemp} />
+                <MetricRow label="CO₂ Concentration" value={clientData.comfort.co2} />
+                <MetricRow label="PM2.5 Level" value={clientData.comfort.pm25} />
+                <MetricRow
+                  label="AQI Status"
+                  value={clientData.comfort.aqi}
+                  status={clientData.comfort.aqi === "Good" ? "healthy" : "warning"}
+                />
+                <MetricRow label="Estimated Occupancy" value={clientData.comfort.occupancy} />
+              </InstrumentPanel>
+            </>
+          )}
+
+          {activeTab === 'diagnostics' && (
+            <>
+              <InstrumentPanel title="Power Diagnostics" icon={Zap}>
+                <MetricRow label="Line Frequency" value={clientData.power.frequency} />
+                <MetricRow
+                  label="Voltage Level"
+                  value={clientData.power.voltageStatus}
+                  status={clientData.power.voltageStatus === "Normal" ? "healthy" : "warning"}
+                />
+                <MetricRow
+                  label="Load Status"
+                  value={clientData.power.loadStatus}
+                  status={clientData.power.loadStatus === "Normal" ? "healthy" : "warning"}
+                />
+                <MetricRow
+                  label="System Fault Alarm"
+                  value={clientData.power.faultAlarm}
+                  status={clientData.power.faultAlarm === "None" ? "healthy" : "warning"}
+                />
+                <MetricRow label="Modbus Signal" value={clientData.power.communication} />
+              </InstrumentPanel>
+
+              <InstrumentPanel title="Network & Comms" icon={Wifi}>
+                <MetricRow label="Energy Meter Link" value={clientData.communication.meterLink} />
+                <MetricRow label="DDC Controller" value={clientData.communication.controllerLink} />
+                <MetricRow label="Telemetry Sync" value={clientData.communication.lastUpdate} />
+                <MetricRow label="Alert Count" value={clientData.alerts.count} />
+                <MetricRow
+                  label="Link Integrity"
+                  value={clientData.alerts.health}
+                  status={clientData.alerts.health === "Normal" ? "healthy" : "warning"}
+                />
+              </InstrumentPanel>
+            </>
+          )}
+        </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-slate-100 border-t border-slate-200 py-4 px-6 text-slate-500 text-[11px]">
-        <div className="mx-auto max-w-7xl flex flex-col sm:flex-row justify-between items-center gap-3 font-semibold">
-          <p>© 2026 Arcot Industries. All systems operational.</p>
-
-          <div className="flex items-center gap-2 text-emerald-600">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span>Client Telemetry Calibrated</span>
+      <footer className="border-t border-slate-200 py-4 px-6 text-slate-500 text-xs shrink-0">
+        <div className="flex flex-col sm:flex-row justify-between items-center gap-3 font-semibold">
+          <p>© 2026 Arcot Industries.</p>
+          <div className="flex items-center gap-4">
+            <span className="flex items-center gap-1">System Integrity: 100%</span>
+            <span>Refreshed: Live Telemetry</span>
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }
 
-function InstrumentPanel({ title, icon: Icon, children, status = "ONLINE" }) {
+function InstrumentPanel({ title, icon: Icon, children }) {
   return (
-    <div className="bg-[#071B4D] border border-[#004AAD] p-4 text-white shadow-sm relative overflow-hidden flex flex-col justify-between min-h-[255px]">
-      <div className="absolute top-0 inset-x-0 h-[2px] bg-[#00E5FF]" />
-
+    <div className="bg-white border border-slate-200 p-5 rounded-xl shadow-sm flex flex-col justify-between min-h-[250px]">
       <div>
-        <div className="flex items-center justify-between gap-3 mb-3 border-b border-blue-900/40 pb-3">
-          <div className="flex items-center gap-2">
-            <div className="bg-[#05143C] p-2 border border-[#004AAD]/70 text-[#00E5FF]">
-              <Icon className="h-4 w-4" />
-            </div>
-
-            <h3 className="text-xs font-black tracking-[0.22em] uppercase text-white">
-              {title}
-            </h3>
+        <div className="flex items-center gap-2 mb-4 border-b border-slate-100 pb-3">
+          <div className="bg-slate-100 p-2 rounded text-slate-700">
+            <Icon className="h-4 w-4" />
           </div>
-
-          <span className="text-[8px] font-black tracking-[0.25em] text-[#00E5FF]">
-            LIVE
-          </span>
+          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900">
+            {title}
+          </h3>
         </div>
-
-        <div className="space-y-0.5">{children}</div>
+        <div className="space-y-2.5">{children}</div>
       </div>
 
-      <div className="mt-4 border-t border-blue-900/40 pt-2.5 flex items-center justify-between">
-        <span className="text-[8px] font-black text-blue-300 uppercase tracking-[0.25em]">
-          Telem
-        </span>
-
-        <span className="flex items-center gap-1 text-[9px] font-black text-emerald-400">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          {status}
-        </span>
+      <div className="mt-5 border-t border-slate-100 pt-3 flex items-center justify-between text-[9px] font-bold tracking-wider uppercase text-slate-400">
+        <span>TELEM</span>
+        <span className="text-emerald-600">Online</span>
       </div>
     </div>
   );
 }
 
-function MetricRow({ label, value, tone = "default" }) {
-  const valueClass =
-    tone === "healthy"
-      ? "text-emerald-400"
-      : tone === "warning"
-      ? "text-yellow-300"
-      : tone === "danger"
-      ? "text-red-400"
-      : "text-white";
+function MetricRow({ label, value, status = "default" }) {
+  const statusColor =
+    status === "healthy"
+      ? "text-emerald-600"
+      : status === "warning"
+      ? "text-amber-600"
+      : "text-slate-950";
 
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-blue-900/25 py-2 text-[11px]">
-      <span className="font-semibold text-blue-200">{label}</span>
-      <strong className={`font-black ${valueClass} text-sm text-right`}>
-        {value}
-      </strong>
+    <div className="flex justify-between items-center text-xs">
+      <span className="text-slate-500">{label}</span>
+      <span className={`font-semibold ${statusColor}`}>{value}</span>
     </div>
   );
 }
 
 function SummaryBox({ label, value }) {
   return (
-    <div className="bg-[#05143C] border border-blue-900 px-4 py-2.5 min-w-[90px] text-center">
-      <p className="text-[8px] font-black text-blue-300 tracking-[0.25em] uppercase">
+    <div className="bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 text-center min-w-[100px]">
+      <p className="text-[10px] font-bold text-slate-500 tracking-wider uppercase">
         {label}
       </p>
-      <h4 className="text-base font-black text-white mt-1">{value}</h4>
+      <h4 className="text-base font-bold text-slate-950 mt-1">{value}</h4>
     </div>
   );
 }
